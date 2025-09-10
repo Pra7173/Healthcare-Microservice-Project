@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="com.obiscr.chatgpt.settings.EasyCodeState">
+    <option name="projectFiles" value="$PROJECT_DIR$/doctor/src/main/java/com/example/doctor/Controller/DoctorController.java;C:/projects/doctor/src/main/java/com/example/doctor/DoctorApplication.java;C:/projects/doctor/src/test/java/com/example/doctor/DoctorApplicationTests.java;C:/projects/doctor/HELP.md;C:/projects/patient/src/main/java/com/example/patient/Config/BeanConfig.java;C:/projects/patient/src/main/java/com/example/patient/Controller/PatientController.java;C:/projects/patient/src/main/java/com/example/patient/Entity/Patient.java;C:/projects/patient/src/main/java/com/example/patient/Repository/PatientRepository.java;C:/projects/patient/src/main/java/com/example/patient/PatientApplication.java;C:/projects/patient/src/test/java/com/example/patient/PatientApplicationTests.java;C:/projects/patient/HELP.md" />
+  </component>
+</project>
