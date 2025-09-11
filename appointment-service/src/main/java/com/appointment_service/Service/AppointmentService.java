@@ -106,9 +106,7 @@ public class AppointmentService {
             logger.error(errorMessage);
             return errorMessage;
         }
-
         Appointment existingAppointment = optionalAppointment.get();
-
         try {
             // Update doctor if provided
             Doctor doctor = fetchDoctorDetails(appointmentRequest.getDoctorId());
@@ -129,8 +127,8 @@ public class AppointmentService {
                 existingAppointment.setStatus(AppointmentStatus.valueOf(
                         appointmentRequest.getStatus()));
             }
-
             appointmentRepository.save(existingAppointment);
+            sendEventToKafka(topicName,"update",new AppointmentEvent("Update-Appointment",existingAppointment));
 
             logger.info("Appointment updated successfully with id: {}", existingAppointment.getId());
             return "Appointment updated successfully with id: " + existingAppointment.getId();

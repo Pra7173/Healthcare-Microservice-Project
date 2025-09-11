@@ -68,6 +68,28 @@ services:
       KAFKA_TOPIC: appointments
     restart: always
 
+  notification-service:
+    build:
+      context: ./notification-service
+    container_name: notification-container
+    networks:
+      - app-network
+    depends_on:
+      - db
+      - doctor-service
+      - patient-service
+      - appointment-service
+      - kafka
+    environment:
+      - KAFKA_BOOTSTRAP_SERVER=kafka:9092
+#      - KAFKA_GROUP_ID=appointment-notifications-group
+#      - KAFKA_TOPIC=appointments
+      - MAIL_SERVER_HOST=smtp.gmail.com
+      - MAIL_SERVER_PORT=587
+      - MAIL_SERVER_USERNAME= prustogi800@gmail.com
+      - MAIL_SERVER_PASSWORD= hcrukbmrgvkfjgrk
+    restart: always
+
   kafka:
     image: bitnami/kafka:3.6
     container_name: kafka

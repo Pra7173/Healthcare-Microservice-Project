@@ -16,6 +16,10 @@ public class AppointmentEvent {
         this.eventType = eventType;
     }
 
+    public String getEventType() {
+        return eventType;
+    }
+
     public void setAppointment(Appointment appointment) {
         this.appointment = appointment;
     }
