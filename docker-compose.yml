@@ -13,6 +13,51 @@ services:
       - app-network
     ports:
       - "5432:5432"
+  gateway-service:
+    build:
+      context: ./gateway-service
+    container_name: gateway-container
+    networks:
+      - app-network
+    ports:
+      - "8080:8080" # Only gateway-service is exposed externally
+    environment:
+      GATEWAY_SERVICE_PORT: 8080
+      JWT_SECRET: aHR0cHM6Ly93d3cueW91YmlsdW1hbWVyaWNhLmNvbS9sb2dpbi8= # Base64-encoded secret
+    restart: always
+
+  admin-service:
+    build:
+      context: ./admin-service
+    container_name: admin-service
+    networks:
+      - app-network
+    depends_on:
+      - appointment-service
+      - authentication-service
+      - doctor-service
+      - gateway-service
+      - notification-service
+      - patient-service
+    ports:
+      - "9093:8080"
+    restart: always
+
+  authentication-service:
+    build:
+      context: ./authentication-service
+    container_name: auth-container
+    networks:
+      - app-network
+    depends_on:
+      - db
+      - gateway-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/postgres
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: password
+      JWT_SECRET: aHR0cHM6Ly93d3cueW91YmlsdW1hbWVyaWNhLmNvbS9sb2dpbi8=
+    restart: always
 
   doctor-service:
     build:
@@ -20,10 +65,11 @@ services:
     container_name: doctor-container
     depends_on:
       - db
+      - gateway-service
     networks:
       - app-network
-    ports:
-      - '8080:8080'
+#    ports:
+#      - '8080:8080'
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/postgres
       SPRING_DATASOURCE_USERNAME: postgres
@@ -35,12 +81,12 @@ services:
       context: ./patient-service
     container_name: patient-container
     depends_on:
-      - doctor-service
       - db
+      - gateway-service
     networks:
       - app-network
-    ports:
-      - '8081:8080'
+#    ports:
+#      - '8081:8080'
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/postgres
       SPRING_DATASOURCE_USERNAME: postgres
@@ -52,14 +98,15 @@ services:
       context: ./appointment-service
     container_name: appointment-container
     depends_on:
+      - gateway-service
       - doctor-service
       - patient-service
       - db
       - kafka
     networks:
       - app-network
-    ports:
-      - '8082:8080'
+#    ports:
+#      - '8082:8080'
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/postgres
       SPRING_DATASOURCE_USERNAME: postgres
@@ -76,18 +123,17 @@ services:
       - app-network
     depends_on:
       - db
+      - gateway-service
       - doctor-service
       - patient-service
       - appointment-service
       - kafka
     environment:
       - KAFKA_BOOTSTRAP_SERVER=kafka:9092
-#      - KAFKA_GROUP_ID=appointment-notifications-group
-#      - KAFKA_TOPIC=appointments
       - MAIL_SERVER_HOST=smtp.gmail.com
       - MAIL_SERVER_PORT=587
-      - MAIL_SERVER_USERNAME= prustogi800@gmail.com
-      - MAIL_SERVER_PASSWORD= hcrukbmrgvkfjgrk
+      - MAIL_SERVER_USERNAME=prustogi800@gmail.com
+      - MAIL_SERVER_PASSWORD=nxextwwmgzarvupo
     restart: always
 
   kafka:
@@ -117,7 +163,7 @@ services:
       PGADMIN_DEFAULT_EMAIL: admin@hospital.com
       PGADMIN_DEFAULT_PASSWORD: admin123
     ports:
-      - "5050:8080"    # pgAdmin available at http://localhost:5050
+      - "5050:80"
     depends_on:
       - db
     networks:

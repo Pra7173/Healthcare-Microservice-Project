@@ -21,8 +21,9 @@
 
 	<!-- Project properties -->
 	<properties>
-		<java.version>17</java.version> <!-- Specify the Java version -->
-		<spring-boot-admin.version>3.0.2</spring-boot-admin.version>
+		<java.version>17</java.version>
+		<spring-boot-admin.version>3.0.2</spring-boot-admin.version><!-- Specify the Java version -->
+
 	</properties>
 
 	<!-- Project dependencies -->
@@ -43,6 +44,10 @@
 		<!-- Jackson Datatype JSR310: For serializing/deserializing Java 8 date and time types -->
 
 
+		<dependency>
+			<groupId>de.codecentric</groupId>
+			<artifactId>spring-boot-admin-starter-client</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>
