@@ -33,6 +33,7 @@ public class GatewayConfig {
         return builder.routes()
                 // Route configuration for doctor-service
                 .route("doctor-service", r -> r.path("/api/v1/doctor/**")
+                        .and().method(HttpMethod.GET, HttpMethod.POST, HttpMethod.PUT, HttpMethod.DELETE)
                         .filters(f -> f
                                 .filter(filter)
                                 .circuitBreaker(c -> c.setName("doctorCircuitBreaker").setFallbackUri("forward:/fallback/doctor"))
@@ -50,6 +51,7 @@ public class GatewayConfig {
 
                 // Route configuration for patient-service
                 .route("patient-service", r -> r.path("/api/v1/patient/**")
+                        .and().method(HttpMethod.GET, HttpMethod.POST, HttpMethod.PUT, HttpMethod.DELETE)
                         .filters(f -> f
                                 .filter(filter)
                                 .circuitBreaker(c -> c.setName("patientCircuitBreaker").setFallbackUri("forward:/fallback/patient"))
@@ -67,6 +69,7 @@ public class GatewayConfig {
 
                 // Route configuration for appointment-service
                 .route("appointment-service", r -> r.path("/api/v1/appointments/**")
+                        .and().method(HttpMethod.GET, HttpMethod.POST, HttpMethod.PUT, HttpMethod.DELETE)
                         .filters(f -> f
                                 .filter(filter)
                                 .circuitBreaker(c -> c.setName("appointmentServiceCircuitBreaker").setFallbackUri("forward:/fallback/appointment"))
@@ -84,6 +87,7 @@ public class GatewayConfig {
 
                 // Route configuration for auth-service
                 .route("authentication-service", r -> r.path("/api/auth/**")
+                        .and().method(HttpMethod.GET, HttpMethod.POST)
                         .filters(f -> f
                                 .circuitBreaker(c -> c.setName("authCircuitBreaker").setFallbackUri("forward:/fallback/auth"))
                                 .filter(new RemoveDuplicateHeadersFilter()) // Optional: Remove duplicate headers

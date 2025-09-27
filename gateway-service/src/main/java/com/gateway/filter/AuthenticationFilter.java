@@ -73,15 +73,36 @@ public class AuthenticationFilter implements GatewayFilter {
     }
 
     /**
-     * Retrieves the Authorization header from the request.
+     * Retrieves the JWT token by extracting it from the "Bearer " prefix
+     * and trimming any surrounding whitespace.
      *
      * @param request the incoming request.
-     * @return the JWT token as a string.
+     * @return the JWT token as a clean string.
      */
     private String getAuthHeader(ServerHttpRequest request) {
-        return request.getHeaders().getOrEmpty("Authorization").stream()
+        // 1. Get the entire Authorization header value
+        String authHeader = request.getHeaders().getOrEmpty("Authorization").stream()
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Missing Authorization header"));
+
+        // 2. Trim leading/trailing whitespace from the full header value
+        String trimmedHeader = authHeader.trim();
+
+        final String BEARER_PREFIX = "Bearer ";
+
+        if (trimmedHeader.startsWith(BEARER_PREFIX)) {
+            // 3. Extract the token substring and trim it again for safety
+            String token = trimmedHeader.substring(BEARER_PREFIX.length()).trim();
+
+            if (token.isEmpty()) {
+                throw new IllegalArgumentException("Token is empty after removing 'Bearer' prefix.");
+            }
+            return token;
+        }
+
+        // If the prefix is missing, we assume the whole string is the token (not standard, but robust)
+        // This will only work if the client is not using 'Bearer' at all.
+        return trimmedHeader;
     }
 
     /**
