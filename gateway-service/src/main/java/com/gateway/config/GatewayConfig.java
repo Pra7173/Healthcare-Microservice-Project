@@ -38,14 +38,6 @@ public class GatewayConfig {
                                 .filter(filter)
                                 .circuitBreaker(c -> c.setName("doctorCircuitBreaker").setFallbackUri("forward:/fallback/doctor"))
                                 .filter(new RemoveDuplicateHeadersFilter()) // Optional: Remove duplicate headers
-                                .filter((exchange, chain) -> {
-                                    // Handle preflight OPTIONS requests
-                                    if (exchange.getRequest().getMethod() == HttpMethod.OPTIONS) {
-                                        exchange.getResponse().setStatusCode(HttpStatus.OK);
-                                        return exchange.getResponse().setComplete();
-                                    }
-                                    return chain.filter(exchange);
-                                })
                         )
                         .uri("http://doctor-service:8080")) // Correct base URI for doctor-service
 
@@ -56,14 +48,6 @@ public class GatewayConfig {
                                 .filter(filter)
                                 .circuitBreaker(c -> c.setName("patientCircuitBreaker").setFallbackUri("forward:/fallback/patient"))
                                 .filter(new RemoveDuplicateHeadersFilter()) // Optional: Remove duplicate headers
-                                .filter((exchange, chain) -> {
-                                    // Handle preflight OPTIONS requests
-                                    if (exchange.getRequest().getMethod() == HttpMethod.OPTIONS) {
-                                        exchange.getResponse().setStatusCode(HttpStatus.OK);
-                                        return exchange.getResponse().setComplete();
-                                    }
-                                    return chain.filter(exchange);
-                                })
                         )
                         .uri("http://patient-service:8080")) // Correct base URI for patient-service
 
@@ -73,15 +57,6 @@ public class GatewayConfig {
                         .filters(f -> f
                                 .filter(filter)
                                 .circuitBreaker(c -> c.setName("appointmentServiceCircuitBreaker").setFallbackUri("forward:/fallback/appointment"))
-                                .filter(new RemoveDuplicateHeadersFilter()) // Optional: Remove duplicate headers
-                                .filter((exchange, chain) -> {
-                                    // Handle preflight OPTIONS requests
-                                    if (exchange.getRequest().getMethod() == HttpMethod.OPTIONS) {
-                                        exchange.getResponse().setStatusCode(HttpStatus.OK);
-                                        return exchange.getResponse().setComplete();
-                                    }
-                                    return chain.filter(exchange);
-                                })
                         )
                         .uri("http://appointment-service:8080")) // Correct base URI for appointment-service
 
@@ -91,14 +66,6 @@ public class GatewayConfig {
                         .filters(f -> f
                                 .circuitBreaker(c -> c.setName("authCircuitBreaker").setFallbackUri("forward:/fallback/auth"))
                                 .filter(new RemoveDuplicateHeadersFilter()) // Optional: Remove duplicate headers
-                                .filter((exchange, chain) -> {
-                                    // Handle preflight OPTIONS requests
-                                    if (exchange.getRequest().getMethod() == HttpMethod.OPTIONS) {
-                                        exchange.getResponse().setStatusCode(HttpStatus.OK);
-                                        return exchange.getResponse().setComplete();
-                                    }
-                                    return chain.filter(exchange);
-                                })
                         )
                         .uri("http://authentication-service:8080")) // Correct base URI for auth-service
 

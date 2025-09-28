@@ -86,7 +86,6 @@ public class AppointmentService {
     }
 
     public List<Appointment> getByDoctorId(long doctorId) {
-
         return  appointmentRepository.findByDoctorId(doctorId);
     }
 

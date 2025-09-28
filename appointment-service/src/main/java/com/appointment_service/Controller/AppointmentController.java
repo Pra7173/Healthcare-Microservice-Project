@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,10 +32,10 @@ public class AppointmentController {
         try {
             Appointment result = appointmentService.bookAppointment(appointmentRequest);
             logger.info("Appointment booked successfully: {}", result);
-            return ResponseEntity.ok("Appointment booked successfully. ID: " + result);
+            return new ResponseEntity("Appointment booked successfully. ID: " + result, HttpStatus.CREATED);
         } catch (Exception e) {
             logger.error("Error booking appointment: {}", e.getMessage(), e);
-            return ResponseEntity.internalServerError().body("Unable to book appointment.");
+            return new ResponseEntity("Error occured while create appointment: "+e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -49,8 +50,14 @@ public class AppointmentController {
         logger.info("Fetching appointments for doctor ID: {}", doctorId);
         try {
             List<Appointment> appointments = appointmentService.getByDoctorId(doctorId);
-            logger.info("Appointments fetched successfully for doctor ID: {}", doctorId);
-            return ResponseEntity.ok(appointments);
+            if(!appointments.isEmpty()) {
+                logger.info("Appointments fetched successfully for doctor ID: {}", doctorId);
+                return ResponseEntity.ok(appointments);
+            }
+            else logger.info("No Appointment found for doctor ID: {}", doctorId);
+            return new ResponseEntity<>("No Appointment found for doctor ID:"+ doctorId, HttpStatus.NOT_FOUND);
+
+
         } catch (Exception e) {
             logger.error("Error fetching appointments for doctor ID {}: {}", doctorId, e.getMessage(), e);
             return ResponseEntity.internalServerError().body("Unable to fetch appointments.");
@@ -68,8 +75,13 @@ public class AppointmentController {
         logger.info("Fetching appointments for patient ID: {}", patientId);
         try {
             List<Appointment> appointments = appointmentService.getByPatientId(patientId);
-            logger.info("Appointments fetched successfully for patient ID: {}", patientId);
-            return ResponseEntity.ok(appointments);
+            if(!appointments.isEmpty()){
+                logger.info("Appointments fetched successfully for patient ID: {}", patientId);
+                return ResponseEntity.ok(appointments);
+            }
+            else logger.info("No Appointment found for patient ID: {}", patientId);
+            return new ResponseEntity<>("No Appointment found for patient ID:"+ patientId, HttpStatus.NOT_FOUND);
+
         } catch (Exception e) {
             logger.error("Error fetching appointments for patient ID {}: {}", patientId, e.getMessage(), e);
             return ResponseEntity.internalServerError().body("Unable to fetch appointments.");

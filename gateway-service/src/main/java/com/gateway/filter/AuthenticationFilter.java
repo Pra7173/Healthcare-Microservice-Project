@@ -2,6 +2,7 @@ package com.gateway.filter;
 
 import com.gateway.config.JwtUtil;
 import com.gateway.config.RouterValidator;
+import io.jsonwebtoken.Claims;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
@@ -48,6 +49,30 @@ public class AuthenticationFilter implements GatewayFilter {
 
             if (jwtUtil.isInvalid(token)) {
                 return onError(exchange, HttpStatus.FORBIDDEN, "Invalid or expired token.");
+            }
+
+            Claims claims= jwtUtil.getAllClaimsFromToken(token);
+            String role = claims.get("role", String.class);
+            String path = request.getURI().getPath();
+
+            if (path.startsWith("/api/v1/doctor")) {
+                if (!"ROLE_DOCTOR".equals(role)) {
+                    System.out.println("Role check failed for Doctor Service. User Role: " + role);
+                    return onError(exchange, HttpStatus.FORBIDDEN, "Access Denied: Only users with ROLE_DOCTOR can access this service.");
+                }
+            }
+            else if (path.startsWith("/api/v1/patient")) {
+                if (!"ROLE_PATIENT".equals(role)) {
+                    System.out.println("Role check failed for Patient Service. User Role: " + role);
+                    return onError(exchange, HttpStatus.FORBIDDEN, "Access Denied: Only users with ROLE_PATIENT can access this service.");
+                }
+            }
+            else if (path.startsWith("/api/v1/appointments")) {
+                boolean isDoctorOrPatient = "ROLE_DOCTOR".equals(role) || "ROLE_PATIENT".equals(role);
+                if (!isDoctorOrPatient) {
+                    System.out.println("Role check failed for Appointment Service. User Role: " + role);
+                    return onError(exchange, HttpStatus.FORBIDDEN, "Access Denied: Only users with ROLE_DOCTOR or ROLE_PATIENT can access this service.");
+                }
             }
 
             updateRequest(exchange, token);
