@@ -56,22 +56,24 @@ public class AuthenticationFilter implements GatewayFilter {
             String path = request.getURI().getPath();
 
             if (path.startsWith("/api/v1/doctor")) {
-                if (!"ROLE_DOCTOR".equals(role)) {
+                boolean isDoctorOrAdmin= "ROLE_DOCTOR".equals(role) || "ROLE_ADMIN".equals(role);
+                if (!isDoctorOrAdmin) {
                     System.out.println("Role check failed for Doctor Service. User Role: " + role);
-                    return onError(exchange, HttpStatus.FORBIDDEN, "Access Denied: Only users with ROLE_DOCTOR can access this service.");
+                    return onError(exchange, HttpStatus.FORBIDDEN, "Access Denied: Only users with ROLE_DOCTOR or ROLE_ADMIN can access this service.");
                 }
             }
             else if (path.startsWith("/api/v1/patient")) {
-                if (!"ROLE_PATIENT".equals(role)) {
+                boolean isPatientOrAdmin= "ROLE_PATIENT".equals(role) || "ROLE_ADMIN".equals(role);
+                if (!isPatientOrAdmin) {
                     System.out.println("Role check failed for Patient Service. User Role: " + role);
-                    return onError(exchange, HttpStatus.FORBIDDEN, "Access Denied: Only users with ROLE_PATIENT can access this service.");
+                    return onError(exchange, HttpStatus.FORBIDDEN, "Access Denied: Only users with ROLE_PATIENT or ROLE_ADMIN can access this service.");
                 }
             }
             else if (path.startsWith("/api/v1/appointments")) {
-                boolean isDoctorOrPatient = "ROLE_DOCTOR".equals(role) || "ROLE_PATIENT".equals(role);
-                if (!isDoctorOrPatient) {
+                boolean isDoctorOrPatientOrAdmin = "ROLE_DOCTOR".equals(role) || "ROLE_PATIENT".equals(role) || "ROLE_ADMIN".equals(role);
+                if (!isDoctorOrPatientOrAdmin) {
                     System.out.println("Role check failed for Appointment Service. User Role: " + role);
-                    return onError(exchange, HttpStatus.FORBIDDEN, "Access Denied: Only users with ROLE_DOCTOR or ROLE_PATIENT can access this service.");
+                    return onError(exchange, HttpStatus.FORBIDDEN, "Access Denied: Only users with ROLE_DOCTOR or ROLE_PATIENT or ROLE_ADMIN can access this service.");
                 }
             }
 
