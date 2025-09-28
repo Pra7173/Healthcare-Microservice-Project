@@ -1,8 +1,8 @@
-# HealthCare Microservice Project By Pranav Rustogi
+# Healthcare Management System By Pranav Rustogi
 
 This project implements a secure, scalable, and reactive microservice ecosystem designed to manage doctor and patient interactions, covering user authentication, role-based access control (RBAC), appointment management, and asynchronous notifications.
 
-The system is built on a modern Java/Spring Boot stack and utilizes Docker for containerization and deployment.
+The system is built on a modern Java/Spring Boot stack on microservice architecture and utilizes Docker for containerization and deployment.
 
 ---
 
